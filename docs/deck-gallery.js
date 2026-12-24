@@ -13,12 +13,12 @@ import { getAuth, signInAnonymously, onAuthStateChanged
 // FIREBASE CONFIG — Replace with your project's config
 // ============================================================
 const firebaseConfig = {
-  apiKey: "AIzaSyAoXwBppMdI3NyGHIyp5UyaM0ncIMlDFlk",
-  authDomain: "decklists-3a783.firebaseapp.com",
-  projectId: "decklists-3a783",
-  storageBucket: "decklists-3a783.firebasestorage.app",
-  messagingSenderId: "1067241798681",
-  appId: "1:1067241798681:web:ad2eff2cfc09b28b6bbe88"
+  apiKey: "AIzaSyAKI_EyY5n2ZTJj4aDb2gn0i5LRtED43Rg",
+  authDomain: "old-border-shandalar-decks.firebaseapp.com",
+  projectId: "old-border-shandalar-decks",
+  storageBucket: "old-border-shandalar-decks.firebasestorage.app",
+  messagingSenderId: "361999997649",
+  appId: "1:361999997649:web:317a4d80f03aec7f0903f0"
 };
 
 const app = initializeApp(firebaseConfig);
