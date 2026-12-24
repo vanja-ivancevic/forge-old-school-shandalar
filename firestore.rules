@@ -79,5 +79,14 @@ service cloud.firestore {
       allow create: if request.auth != null;
       allow delete: if false;
     }
+
+    // Visitor counter: anyone can read it, and anyone can add exactly 1.
+    // The document is created by hand; it cannot be created or deleted publicly.
+    match /counters/visits {
+      allow get: if true;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count'])
+        && request.resource.data.count is int
+        && request.resource.data.count == resource.data.count + 1;
+    }
   }
 }

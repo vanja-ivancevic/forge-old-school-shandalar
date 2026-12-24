@@ -87,24 +87,48 @@
     '</div></td>'
   );
 
-  // === LIVE VISITOR COUNTER (CounterAPI.dev) ===
+  // === LIVE VISITOR COUNTER (Firestore document counters/visits) ===
+  // Uses the plain REST API so pages don't have to load the Firebase SDK.
+  // Project is the same one as in deck-gallery.js; firestore.rules only allows adding 1.
   document.addEventListener('DOMContentLoaded', function() {
     var el = document.getElementById('visitor-counter');
     if (!el) return;
 
-    var base = 'https://api.counterapi.dev/v1/old-border-shandalar/visits';
+    var docName = 'projects/old-border-shandalar-decks/databases/(default)/documents/counters/visits';
+    var api = 'https://firestore.googleapis.com/v1/';
     var counted = sessionStorage.getItem('obs-counted');
-    var url = counted ? base + '/' : base + '/up';
 
-    fetch(url).then(function(r) { return r.json(); }).then(function(data) {
+    var request = counted
+      ? fetch(api + docName)
+      : fetch(api + docName.replace('/counters/visits', ':commit'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ writes: [{
+            transform: {
+              document: docName,
+              fieldTransforms: [{ fieldPath: 'count', increment: { integerValue: '1' } }]
+            }
+          }] })
+        });
+
+    request.then(function(r) {
+      if (!r.ok) throw new Error('Counter returned HTTP ' + r.status);
+      return r.json();
+    }).then(function(data) {
+      // The write succeeded, so this session is counted even if the answer can't be shown
       if (!counted) sessionStorage.setItem('obs-counted', '1');
-      var digits = String(data.count).padStart(6, '0').split('');
+      // Firestore sends integers as strings; the commit answer carries the new total
+      var value = counted
+        ? data.fields.count.integerValue
+        : data.writeResults[0].transformResults[0].integerValue;
+      if (!/^\d+$/.test(value)) throw new Error('Counter returned no count');
+      var digits = value.padStart(6, '0').split('');
       var spans = el.querySelectorAll('.counter-digit');
       for (var i = 0; i < spans.length; i++) {
         spans[i].textContent = digits[i] || '0';
       }
     }).catch(function() {
-      // API down — leave dashes as placeholder
+      // Counter down or unusable answer — leave dashes as placeholder
     });
   });
 
