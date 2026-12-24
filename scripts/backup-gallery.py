@@ -57,7 +57,7 @@ def main():
     comments = {}
     for deck in decks:
         deck_id = deck["name"].rsplit("/", 1)[1]
-        found = documents(f"decks/{deck_id}/comments")
+        found = documents(f"decks/{urllib.parse.quote(deck_id, safe='')}/comments")
         if found:
             comments[deck_id] = found
     now = datetime.now(timezone.utc)
